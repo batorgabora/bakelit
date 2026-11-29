@@ -61,6 +61,30 @@ function stopPlayback() {
    PLAYBACK
    ============================================================ */
 
+let pendingSong = null; /* { index, trackName } of the file just loaded, until songStarted() has run for it */
+
+/* everything that happens once a song really starts: shuffle memory, navbar ♪,
+   spinner, arm, tracklist highlight, lyrics, song name.
+   runs from play().then and from the audio 'playing' event, whichever comes first, once per song.
+   play().then alone misses it when playback is paused while the song is still loading and resumed
+   later (lock screen, headphones, spinner tap) — then the old song name stayed on screen */
+function songStarted() {
+    if (!pendingSong) return; /* already done for this song */
+    const { index, trackName } = pendingSong;
+    pendingSong = null;
+
+    shuffleTrackStarted(index, trackName); /* shuffle.js: remember the song, keep the overlay on it */
+    highlightNowPlaying();                 /* filters.js: mark the playing album, artist, year, label in the navbar */
+
+    spinner.classList.add('playing');
+    spinner.classList.add('active'); /* reveal spinner on first play */
+    setPlayerImage(true);
+    restoreHighlight();
+    showLyrics(trackName);
+    currentsong.textContent = trackName;
+}
+audio.addEventListener('playing', songStarted);
+
 /* plays a specific track by index from the current album.
    if the file is missing, skips in the given direction automatically.
    when the album runs out of songs, shuffle switches on and keeps the music going */
@@ -75,20 +99,11 @@ function playTrack(index, direction = 1) {
     //const trackSrc = `assets/audio/${currentAlbumTitle}/${paddedNum} ${trackName}.flac`;
     const trackSrc = `assets/audio/${encodeURIComponent(currentAlbumTitle)}/${paddedNum} ${encodeURIComponent(trackName)}.flac`;
 
+    pendingSong = { index, trackName }; /* songStarted() names it once it really plays */
     audio.src = trackSrc;
     audio.load();
     audio.play()
-        .then(() => {
-            shuffleTrackStarted(index, trackName); /* shuffle.js: remember the song, keep the overlay on it */
-            highlightNowPlaying();                 /* filters.js: mark the playing album, artist, year, label in the navbar */
-
-            spinner.classList.add('playing');
-            spinner.classList.add('active'); /* reveal spinner on first play */
-            setPlayerImage(true);
-            restoreHighlight();
-            showLyrics(trackName);
-            currentsong.textContent = trackName;
-        })
+        .then(songStarted)
         .catch((err) => {
             /* a newer track started loading before this one could play: nothing to do */
             if (err.name === 'AbortError') return;
