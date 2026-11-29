@@ -443,6 +443,20 @@ footer {
     text-underline-offset: 0.3em;
 }
 
+
+/* the album playing now, its artist, year and label (set by highlightNowPlaying in filters.js) */
+#albums a.playing::before,
+#bands a.playing::before,
+#years a.playing::before,
+#labels a.playing::before {
+    content: '♪ ';
+    font-style: normal;
+}
+#bands a.playing, #years a.playing, #labels a.playing {
+    color: var(--text-main);
+}
+
+
 .vinyls.compact #albums {
     display: flex;
 }
@@ -461,7 +475,7 @@ footer {
         transform: translateX(-50%);
     }
 
-    #player, #arm, #headphone, #grass {
+    #player, #arm, #headphone, #grass, #shuffle {
         transform: scale(1.5);
         transform-origin: top right;
     }

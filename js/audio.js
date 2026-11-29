@@ -80,6 +80,7 @@ function playTrack(index, direction = 1) {
     audio.play()
         .then(() => {
             shuffleTrackStarted(index, trackName); /* shuffle.js: remember the song, keep the overlay on it */
+            highlightNowPlaying();                 /* filters.js: mark the playing album, artist, year, label in the navbar */
 
             spinner.classList.add('playing');
             spinner.classList.add('active'); /* reveal spinner on first play */

@@ -29,6 +29,7 @@ function updateAlbumList() {
     });
 
     albums.style.display = 'flex';
+    highlightNowPlaying(); /* new links: mark the playing album again */
 }
 
 /* show or hide the "filters" header and active filter summary */
@@ -114,6 +115,37 @@ function clearFilterHighlights() {
 }
 
 
+/* run a filter change while keeping the clicked link at the same spot on screen.
+   the album list above the filters gets shorter/longer when filtering, which used
+   to push everything below it around — this scrolls the navbar back by that amount */
+function keepInPlace(link, change) {
+    const before = link.getBoundingClientRect().top;
+    change();
+    navbar.scrollTop += link.getBoundingClientRect().top - before;
+}
+
+
+/* mark the album playing now, its artist(s), year and label in the navbar lists.
+   called when a song starts (audio.js) and whenever the album list is rebuilt */
+function highlightNowPlaying() {
+    const cover = [...document.querySelectorAll('.cover')].find(c => c.dataset.title === currentAlbumTitle);
+    const artists = cover ? cover.dataset.artist.split('&').map(a => a.trim()) : [];
+
+    document.querySelectorAll('#albums a').forEach(a => {
+        a.classList.toggle('playing', !!cover && a.textContent === currentAlbumTitle);
+    });
+    document.querySelectorAll('#bands a').forEach(a => {
+        a.classList.toggle('playing', !!a.dataset.band && artists.includes(a.dataset.band));
+    });
+    document.querySelectorAll('#years a').forEach(a => {
+        a.classList.toggle('playing', !!cover && !!a.dataset.year && a.dataset.year === cover.dataset.year);
+    });
+    document.querySelectorAll('#labels a').forEach(a => {
+        a.classList.toggle('playing', !!cover && !!a.dataset.label && a.dataset.label === cover.dataset.label);
+    });
+}
+
+
 /* ============================================================
    BAND FILTER
    ============================================================ */
@@ -150,7 +182,7 @@ function buildBandFilter() {
         e.preventDefault(); /* stop any default anchor scroll behaviour */
         const link = e.target.closest('a');
         if (!link) return;
-        applyBandFilter(link.dataset.band);
+        keepInPlace(link, () => applyBandFilter(link.dataset.band)); /* list doesn't jump away from your click */
     });
 }
 
@@ -200,7 +232,7 @@ function buildYearFilter() {
         e.preventDefault(); /* stop any default anchor scroll behaviour */
         const link = e.target.closest('a');
         if (!link) return;
-        applyYearFilter(link.dataset.year);
+        keepInPlace(link, () => applyYearFilter(link.dataset.year)); /* list doesn't jump away from your click */
     });
 }
 
@@ -249,7 +281,7 @@ function buildLabelFilter() {
         e.preventDefault(); /* stop any default anchor scroll behaviour */
         const link = e.target.closest('a');
         if (!link) return;
-        applyLabelFilter(link.dataset.label);
+        keepInPlace(link, () => applyLabelFilter(link.dataset.label)); /* list doesn't jump away from your click */
     });
 }
 
@@ -308,6 +340,7 @@ document.addEventListener('click', e => {
             link.addEventListener('click', () => cover.click());
             albums.appendChild(link);
         });
+        highlightNowPlaying(); /* new links: mark the playing album again */
     }
 
     /* always close navbar when clicking out */
