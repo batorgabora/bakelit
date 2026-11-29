@@ -25,6 +25,7 @@ footer {
     --cover-size: 10vmax;
     --vinyl-size: 14vmin;
     --lines-size: 3vmax;
+    --ekg-size: 10vmax;
     --muted-gold: rgba(239, 225, 196, 0.55);
     --text-main: #cbc2b3;
     --bg: #131414;
@@ -63,6 +64,7 @@ footer {
     z-index: 90;
 }
 #grass {
+    position: fixed;
     top: 0vmin;
 }
 #headphone {
@@ -76,10 +78,11 @@ footer {
 #currentsong {
     position: fixed;
     transform: translateX(100%) rotate(90deg);
-    transform-origin: left;
+    transform-origin: left; 
     right: 2vmin;
-    top: 24vmin;
-    font-size: calc(1.2vmin * var(--font-scale));
+    top: 55vmin;
+
+    font-size: calc(1.4vmin * var(--font-scale));
     color: var(--text-muted);
 }
 
@@ -206,13 +209,25 @@ footer {
     transform: rotate(1deg);
 }
 
-#invert {
+/* #invert {
     background-image: url("../assets/nap.png");
     width: var(--lines-size);
     height: var(--lines-size);
     left: 7vmax;
     top: 2vmax;
     z-index: 9;
+} */
+
+#shuffle {
+    background-image: url("../assets/unshuffled.png");
+    width: var(--ekg-size);
+    height: var(--ekg-size);
+    top: 19vmin;
+    right:0vmin;
+    z-index: 90;
+}
+#shuffle.on {
+    background-image: url("../assets/shuffled.png");
 }
 
 /* ============================================================
@@ -451,28 +466,17 @@ footer {
         transform-origin: top right;
     }
 
-    /* spinner is NOT scaled with the player any more: it is placed directly on the platter
-       and always scales/rotates around its own centre, so it can't drift between states */
+    /* spinner follows the player: the player is 1.5x from its top-right corner, so the vinyl
+       is 1.5x bigger and its desktop offset from that corner is 1.5x too, keeping it on the platter
+       desktop centre: 10.9vmin from right, 12vmin from top -> mobile: 15.95vmin, 19vmin */
     #spinner {
-        top: 5vmin;       /* was 19.7vmin: the phone renders this ~15vmin lower than the CSS says */
-        right: 3.9vmin;
-        transform: none;
-        transform-origin: center;
+        width: calc(var(--vinyl-size) * 1.5);   /* 21vmin */
+        height: calc(var(--vinyl-size) * 1.5);
+        top: 8.5vmin;     /* 19vmin centre - 10.5vmin half size (was 5vmin) */
+        right: 5.45vmin;  /* 15.95vmin centre - 10.5vmin half size (was 3.9vmin) */
     }
-    #spinner.playing {
-        animation: vspin 2s linear infinite;
-    }
-    /* overlay open: bigger vinyl, nudged left so it stays on screen */
-    #spinner.enlarged {
-        transform: translate(-5vmin, 0) scale(2);
-    }
-    #spinner.enlarged.playing {
-        animation: vspin-large-mobile 2s linear infinite;
-    }
-    @keyframes vspin-large-mobile {
-        from { transform: translate(-5vmin, 0) scale(2) rotate(0deg); }
-        to   { transform: translate(-5vmin, 0) scale(2) rotate(360deg); }
-    }
+    /* overlay open / playing: the desktop #spinner.enlarged scale(1.5) and vspin-large
+       already spin it around its own centre, so no mobile translate is needed any more */
 
     .cover { width: 15vmax; }
 
@@ -497,42 +501,8 @@ footer {
     }
 }
 
-@media (min-width: 701px) and (max-width: 900px) {
-    :root { --font-scale: 1.3; }
 
-    .vinyls {
-        grid-template-columns: repeat(3, 1fr);
-        justify-items: center;
-    }
-    .vinyls.compact { grid-template-columns: repeat(2, 1fr); }
-    #overlay-lyrics { max-width: 50vw; }
-}
-
-@media (min-width: 900px) and (max-width: 1200px) {
-    .vinyls {
-        grid-template-columns: repeat(4, 1fr);
-        justify-items: center;
-    }
-    .vinyls.compact { grid-template-columns: repeat(3, 1fr); }
-}
-
-/* ============================================================
-   LIGHT-MODE
-   ============================================================ */
-
-body.light-mode {
-    --text-main: #2a2520;
-    --muted-gold: rgba(39, 31, 17, 0.75);
-    --bg: #aba7a1;
-    --text-secondary: rgba(27, 24, 20, 0.75);
-    --text-muted: rgba(27, 24, 20, 0.75);
-    --text-subtle: rgba(60, 50, 40, 0.6);
-    --overlay-bg: rgba(220, 215, 206, 0.97);
-    --lyrics-color: rgba(27, 24, 20, 0.75);
-    --border-subtle: rgba(60, 50, 40, 0.15);
-    background-color: var(--bg);
-}
-
+/* 
 html.light-mode { background-color: #aba7a1; }
 
 body.light-mode #bands a:hover,
@@ -549,13 +519,10 @@ body.light-mode #lines  { background-image: url("../assets/lines dark.png"); }
 
 body.light-mode .cover {
     filter: drop-shadow(0 0 10px rgba(60, 40, 20, 0.15));
-    /* centred dark shadow, mirrors the dark mode warm glow */
 }
 body.light-mode #overlay-cover {
     filter: drop-shadow(0 0 30px rgba(48, 32, 15, 0.4));
-    /* stronger centred shadow on overlay cover, mirrors dark mode */
 }
 body.light-mode .buttons {
     filter: drop-shadow(0 0 15px rgba(40, 30, 20, 0.4));
-    /* dark halo instead of black on dark bg */
-}
+} */

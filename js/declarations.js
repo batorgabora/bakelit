@@ -31,6 +31,8 @@ const bands        = document.getElementById('bands');
 const years        = document.getElementById('years');
 const audio        = document.getElementById('overlay-audio');
 const titulum = document.querySelector('.titulum img');
+const shuffleBtn   = document.getElementById('shuffle');
+
 audio.volume = 0.3;
 
 /* shared playback state */
@@ -38,6 +40,13 @@ let currentAlbumTitle = null; /* which album is currently loaded */
 let trackIndex = 0;           /* current track index within the album */
 let currentTracks = [];       /* track list of the current album */
 let currentLyrics = {};       /* lyrics keyed by track name */
+
+/* shuffle state */
+let shuffleOn = false;            /* true = next song is picked at random from the whole collection */
+const availableAudio = new Set(); /* "album/01 track.flac" for songs we know exist (played or checked by shuffle) */
+const playedKeys = new Set();     /* songs already played this visit, shuffle won't repeat them */
+const playHistory = [];           /* [{title, index}] in the order they played, for going back in shuffle */
+
 
 /* shared filter state */
 let activeArtist = null;      /* currently selected artist filter, null = show all */

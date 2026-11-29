@@ -1,5 +1,6 @@
 /* ============================================================
    AUDIO — lyrics, arm image, tracklist highlight, playback
+   (shuffle lives in shuffle.js, the lines marked "shuffle.js" call into it)
    ============================================================ */
 
 /* fetch lyrics json for the current album if it exists */
@@ -48,10 +49,27 @@ function restoreHighlight() {
     });
 }
 
+/* stop: no sound, no spinning, arm up */
+function stopPlayback() {
+    audio.pause();
+    spinner.classList.remove('playing');
+    setPlayerImage(false);
+}
+
+
+/* ============================================================
+   PLAYBACK
+   ============================================================ */
+
 /* plays a specific track by index from the current album.
-   if the file is missing, skips in the given direction automatically */
+   if the file is missing, skips in the given direction automatically.
+   when the album runs out of songs, shuffle switches on and keeps the music going */
 function playTrack(index, direction = 1) {
-    if (index >= currentTracks.length || index < 0) return;
+    if (index < 0) return;
+    if (index >= currentTracks.length) {
+        if (!shuffleAlbumEnded()) stopPlayback(); /* shuffle.js takes over, or just stop */
+        return;
+    }
     const trackName = currentTracks[index];
     const paddedNum = String(index + 1).padStart(2, '0');
     //const trackSrc = `assets/audio/${currentAlbumTitle}/${paddedNum} ${trackName}.flac`;
@@ -61,6 +79,8 @@ function playTrack(index, direction = 1) {
     audio.load();
     audio.play()
         .then(() => {
+            shuffleTrackStarted(index, trackName); /* shuffle.js: remember the song, keep the overlay on it */
+
             spinner.classList.add('playing');
             spinner.classList.add('active'); /* reveal spinner on first play */
             setPlayerImage(true);
@@ -68,9 +88,18 @@ function playTrack(index, direction = 1) {
             showLyrics(trackName);
             currentsong.textContent = trackName;
         })
-        .catch(() => {
-            /* file missing — skip in the given direction */
+        .catch((err) => {
+            /* a newer track started loading before this one could play: nothing to do */
+            if (err.name === 'AbortError') return;
+            /* browser blocked playback (e.g. autoplay rules): stop instead of skipping everything */
+            if (err.name === 'NotAllowedError') {
+                stopPlayback();
+                return;
+            }
+
+            /* file missing — skip in the given direction (in shuffle: another random song) */
             console.warn(`skipping track ${paddedNum} ${trackName}: not found`);
+            if (shuffleTrackMissing(index, trackName)) return; /* shuffle.js: in shuffle, try another random song */
             trackIndex += direction;
             playTrack(trackIndex, direction);
         });
@@ -78,13 +107,12 @@ function playTrack(index, direction = 1) {
 
 /* automatically advance to next track when current one ends */
 audio.onended = () => {
-    trackIndex++;
-    playTrack(trackIndex, 1);
+    nextTrack(); /* shuffle.js: random in shuffle, otherwise the next one on the album */
 };
 
 
 /* keyboard controls — space toggles play/pause,
-   arrows skip tracks or restart current */
+   arrows skip tracks or restart current (S for shuffle is in shuffle.js) */
 document.addEventListener('keydown', (e) => {
 
     if (e.code === 'Space') {
@@ -102,8 +130,7 @@ document.addEventListener('keydown', (e) => {
 
     if (e.code === 'ArrowRight') {
         e.preventDefault();
-        trackIndex++;
-        playTrack(trackIndex, 1);  /* skip forwards if missing */
+        nextTrack();     /* shuffle.js */
     }
 
     if (e.code === 'ArrowLeft') {
@@ -111,8 +138,7 @@ document.addEventListener('keydown', (e) => {
         if (audio.currentTime > 3) {
             audio.currentTime = 0;
         } else {
-            trackIndex = Math.max(0, trackIndex - 1);
-            playTrack(trackIndex, -1); /* skip backwards if missing */
+            previousTrack(); /* shuffle.js */
         }
     }
 

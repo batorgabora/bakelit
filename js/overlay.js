@@ -27,6 +27,7 @@ document.querySelectorAll('.cover').forEach(cover => {
                 ? cover.dataset.tracks.split(',').map(t => t.trim())
                 : [];
             trackIndex = 0;
+            setShuffle(false); /* picking an album plays it in order, shuffle comes back when it runs out */
 
             audio.pause();
             audio.currentTime = 0;
