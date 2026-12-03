@@ -345,7 +345,7 @@ footer {
 }
 
 /* ============================================================
-   NAVBAR
+   NAVBAR (list, filters, search bar)
    ============================================================ */
 
 #navbar {
@@ -460,6 +460,39 @@ footer {
 .vinyls.compact #albums {
     display: flex;
 }
+
+
+/* search box at the top of the navbar (search.js) */
+#search {
+    font-family: inherit;
+    font-style: italic;
+    font-size: max(16px, calc(1.8vmin * var(--font-scale))); /* under 16px iPhones zoom in when you tap it */
+    color: var(--text-main);
+    background: transparent;
+    border: none;
+    border-bottom: 1px solid var(--text-subtle);
+    border-radius: 0;
+    padding: 0.3vmax 0;
+    margin: 0 0 1.5vmax 0;
+    width: 100%;
+    outline: none;
+    -webkit-appearance: none;
+    appearance: none;
+}
+#search::placeholder { color: var(--text-subtle); }
+#search:focus { border-bottom-color: var(--text-main); }
+
+/* search: artists, years and labels that match or belong to a matching album (search.js) */
+#bands a.search-match, #years a.search-match, #labels a.search-match {
+    color: var(--text-main);
+}
+/* search: album found through one of its songs, the song goes under the title, one tab in */
+#albums a[data-song]::after {
+    content: attr(data-song);
+    display: block;      /* own line, under the album title */
+    color: var(--text-subtle);
+}
+
 
 /* ============================================================
    MEDIA PORTS

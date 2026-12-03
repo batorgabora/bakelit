@@ -30,6 +30,12 @@ function updateAlbumList() {
 
     albums.style.display = 'flex';
     highlightNowPlaying(); /* new links: mark the playing album again */
+
+
+    /*earch bar*/
+    albums.style.display = 'flex';
+    highlightNowPlaying(); /* new links: mark the playing album again */
+    applySearch();         /* search.js: keep only the links matching the search box */
 }
 
 /* show or hide the "filters" header and active filter summary */
@@ -357,3 +363,6 @@ document.addEventListener('click', e => {
 buildBandFilter();
 buildYearFilter();
 buildLabelFilter();
+
+
+
